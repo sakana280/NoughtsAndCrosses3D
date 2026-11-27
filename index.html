@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Cubic — 3D Tic Tac Toe</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%230b0e1a' stroke='%2322d3ee' stroke-width='2'/%3E%3Cpath d='M10 10 L22 22 M22 10 L10 22' stroke='%23fbbf24' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div class="vignette"></div>
+
+    <header class="hud hud-top">
+      <div class="title">
+        <span class="title-gem">◆</span>
+        <div>
+          <h1>CUBIC</h1>
+          <p>3D Tic Tac Toe</p>
+        </div>
+      </div>
+      <div class="scorebar">
+        <div class="score score-x"><span class="dot"></span>X&nbsp;<b id="wins-x">0</b></div>
+        <div class="turn-pill" id="turn-pill">Your move · X</div>
+        <div class="score score-o"><b id="wins-o">0</b>&nbsp;O<span class="dot"></span></div>
+      </div>
+    </header>
+
+    <div class="hud hud-bottom">
+      <div class="controls">
+        <button id="mode-btn" class="btn" title="Switch between vs AI and 2 players">vs AI</button>
+        <button id="sound-btn" class="btn" title="Toggle sound">Sound on</button>
+        <button id="restart-btn" class="btn btn-primary" title="Start a new game (R)">New game</button>
+      </div>
+      <p class="hint">Drag to orbit · Scroll to zoom · Click a cell to place your mark</p>
+    </div>
+
+    <div class="overlay hidden" id="overlay">
+      <div class="panel">
+        <div class="panel-kicker" id="overlay-kicker">Game over</div>
+        <h2 id="overlay-title">You win!</h2>
+        <p id="overlay-sub">Three in a line.</p>
+        <button id="overlay-btn" class="btn btn-primary big">Play again</button>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

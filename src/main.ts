@@ -1,5 +1,5 @@
 import {
-  CELLS, EMPTY, X, O, WIN_LINES, checkWin, isFull, findBestMove,
+  CELLS, EMPTY, X, O, WIN_LINES, CENTER, checkWin, isFull, findBestMove,
 } from './rules';
 import { GameScene } from './scene';
 
@@ -135,6 +135,7 @@ function finishGame() {
 
 function doPlace(cell: number, player: 1 | 2) {
   if (over || cell < 0 || cell >= CELLS) return;
+  if (cell === CENTER) return; // off limits
   if (board[cell] !== EMPTY) return;
   if (player === X && mode === 'ai' && turn !== X) return; // only human places as X
   if (player === O && mode === 'ai' && turn !== O) return; // AI only on O's turn
@@ -145,6 +146,7 @@ function doPlace(cell: number, player: 1 | 2) {
   scene.placeToken(cell, player);
   sfx.place();
   scene.setGhost(null, player);
+  scene.setHighlight(null);
 
   const result = checkWin(board);
   if (result) {
@@ -188,6 +190,7 @@ function reset() {
   scene.clearTokens();
   scene.clearWinLine();
   scene.setGhost(null, 1);
+  scene.setHighlight(null);
   scene.setInteractive(true);
   hideOverlay();
   updateHud();
@@ -195,17 +198,20 @@ function reset() {
 
 scene.onCellClick = (cell) => {
   if (over || aiThinking) return;
+  if (cell === CENTER) return; // off limits
   if (board[cell] !== EMPTY) return;
   if (mode === 'ai' && turn !== X) return;
   doPlace(cell, mode === 'ai' ? X : turn);
 };
 
 scene.onHoverChange = (cell) => {
-  if (over || aiThinking) { scene.setGhost(null, 1); return; }
-  if (cell === null) { scene.setGhost(null, turn); return; }
-  if (board[cell] !== EMPTY) { scene.setGhost(null, turn); return; }
+  if (over || aiThinking) { scene.setGhost(null, 1); scene.setHighlight(null); return; }
+  if (cell === null) { scene.setGhost(null, turn); scene.setHighlight(null); return; }
+  if (cell === CENTER) { scene.setGhost(null, turn); scene.setHighlight(null); return; }
+  if (board[cell] !== EMPTY) { scene.setGhost(null, turn); scene.setHighlight(null); return; }
   const ghostPlayer = mode === 'ai' ? X : turn;
   scene.setGhost(cell, ghostPlayer as 1 | 2);
+  scene.setHighlight(cell);
 };
 
 // ---------- buttons ----------

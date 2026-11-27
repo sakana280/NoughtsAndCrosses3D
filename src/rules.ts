@@ -14,6 +14,10 @@ export function coordsOf(i: number): Coords {
   return [Math.floor(i / 9), Math.floor(i / 3) % 3, i % 3];
 }
 
+// The middle cell is deliberately off limits: it can't be chosen with the
+// current controls, and banning it adds tactical depth.
+export const CENTER = idx(1, 1, 1);
+
 // Unique winning lines: axis, face-diagonal and body-diagonal triples.
 export function buildWinLines(): number[][] {
   const directions: Coords[] = [];
@@ -65,13 +69,16 @@ export function checkWin(
 }
 
 export function isFull(board: Int8Array): boolean {
-  for (let i = 0; i < board.length; i++) if (board[i] === EMPTY) return false;
+  for (let i = 0; i < board.length; i++) {
+    if (i === CENTER) continue; // not playable
+    if (board[i] === EMPTY) return false;
+  }
   return true;
 }
 
 export function emptyCells(board: Int8Array): number[] {
   const out: number[] = [];
-  for (let i = 0; i < board.length; i++) if (board[i] === EMPTY) out.push(i);
+  for (let i = 0; i < board.length; i++) if (i !== CENTER && board[i] === EMPTY) out.push(i);
   return out;
 }
 

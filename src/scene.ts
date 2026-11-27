@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { coordsOf, SIZE } from './rules';
+import { coordsOf, SIZE, CENTER } from './rules';
 
 export const PLAYER_COLORS = {
   1: { main: 0x22d3ee, emissive: 0x0e7490, label: 'X' },
@@ -36,6 +36,8 @@ export class GameScene {
   private winLine: THREE.Mesh | null = null;
   private ghost: THREE.Group | null = null;
   private ghostCell: number | null = null;
+  private highlight: THREE.LineSegments | null = null;
+  private highlightCell: number | null = null;
   private hovered: number | null = null;
 
   private idleTimer = 0;
@@ -78,6 +80,7 @@ export class GameScene {
     this.buildLights();
     this.buildStars();
     this.buildGrid();
+    this.buildHighlight();
 
     canvas.addEventListener('pointerdown', this.handleDown);
     canvas.addEventListener('pointerup', this.handleUp);
@@ -175,6 +178,29 @@ export class GameScene {
 
     this.scene.add(this.boardGroup);
     this.scene.add(this.tokenGroup);
+  }
+
+  private buildHighlight() {
+    const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(CELL * 0.99, CELL * 0.99, CELL * 0.99));
+    this.highlight = new THREE.LineSegments(
+      geo,
+      new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95 })
+    );
+    this.highlight.visible = false;
+    this.tokenGroup.add(this.highlight);
+  }
+
+  setHighlight(cell: number | null) {
+    if (cell === this.highlightCell) return;
+    this.highlightCell = cell;
+    if (!this.highlight) return;
+    if (cell === null) {
+      this.highlight.visible = false;
+      return;
+    }
+    // show the yellow outline around the cell being considered
+    this.highlight.position.copy(cellPos(cell));
+    this.highlight.visible = true;
   }
 
   private makeToken(player: 1 | 2): THREE.Group {
@@ -311,7 +337,10 @@ export class GameScene {
 
   setInteractive(on: boolean) {
     this.interactive = on;
-    if (!on) this.setGhost(null, 1);
+    if (!on) {
+      this.setGhost(null, 1);
+      this.setHighlight(null);
+    }
   }
 
   private handleResize = () => {
@@ -360,7 +389,8 @@ export class GameScene {
     const cell = this.pick(e.clientX, e.clientY);
     if (cell !== this.hovered) {
       this.hovered = cell;
-      this.canvas.style.cursor = cell !== null ? 'pointer' : 'grab';
+      this.canvas.style.cursor =
+        cell === null ? 'grab' : cell === CENTER ? 'not-allowed' : 'pointer';
     }
     // ghost handled by caller via setGhost using hovered cell
     this.onHoverChange?.(cell);
@@ -396,6 +426,12 @@ export class GameScene {
       const p = age / dur;
       const eased = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2); // overshoot
       a.group.scale.setScalar(Math.max(0.01, eased));
+    }
+
+    // selection highlight pulse
+    if (this.highlight && this.highlight.visible) {
+      (this.highlight.material as THREE.LineBasicMaterial).opacity =
+        0.7 + Math.sin(t * 7) * 0.3;
     }
 
     // ghost pulse
